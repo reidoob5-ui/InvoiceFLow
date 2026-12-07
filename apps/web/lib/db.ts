@@ -10,6 +10,24 @@ function createPrismaClient() {
   return new PrismaClient({ adapter, log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"] });
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+function getClient(): PrismaClient {
+  if (!globalForPrisma.prisma) globalForPrisma.prisma = createPrismaClient();
+  return globalForPrisma.prisma;
+}
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+/**
+ * The client is created on first use, not on import. Importing this module (tests that are skipped
+ * without a database, `next build` collecting routes, scripts) therefore never throws; a missing
+ * DATABASE_URL only fails when a query is actually attempted.
+ * The instance is cached on globalThis in every environment, so serverless/dev reloads reuse one pool.
+ */
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = getClient();
+    const value = Reflect.get(client, prop, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+  has(_target, prop) {
+    return Reflect.has(getClient(), prop);
+  },
+});
