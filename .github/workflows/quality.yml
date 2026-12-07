@@ -2,13 +2,31 @@ name: Quality checks
 
 on:
   push:
-    branches: ["main", "feature/platform-core", "implementation/**"]
+    branches: ["main", "feature/platform-core", "implementation/**", "fix/**", "chore/**"]
   pull_request:
   workflow_dispatch:
+
+env:
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/invoiceflow
+  APP_SECRET: ci-only-secret-that-is-not-used-in-production-123456
 
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: invoiceflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d invoiceflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,16 +36,14 @@ jobs:
       - run: npm install
       - name: Validate Prisma schema
         run: npx prisma validate
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/invoiceflow
       - name: Generate Prisma client
         run: npm run db:generate
+      - name: Apply migrations to the test database
+        run: npm run db:deploy
+      - name: Unit and integration tests (real PostgreSQL)
+        run: npm test
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/invoiceflow
-      - run: npm test
+          INTEGRATION_DB: "1"
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/invoiceflow
-          APP_SECRET: ci-only-secret-that-is-not-used-in-production-123456

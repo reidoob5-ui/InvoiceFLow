@@ -7,7 +7,8 @@ import { encryptSecret, decryptSecret } from "@/lib/agt/key-crypto";
 
 const NIF = "5417012345";
 const keys = { taxpayer: generateKeyPair(), producer: generateKeyPair() };
-const reqs: Array<{ path: string; body: any; auth?: string }> = [];
+type ReceivedBody = { schemaVersion?: string; numberOfEntries?: number; requestID?: string };
+const reqs: Array<{ path: string; body: ReceivedBody; auth?: string }> = [];
 let mode: "ok" | "rate" | "nif" | "reject" = "ok";
 let server: http.Server;
 let baseUrl = "";
