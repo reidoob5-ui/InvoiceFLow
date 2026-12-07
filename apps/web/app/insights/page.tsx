@@ -205,7 +205,7 @@ export default async function FinancialIntelligencePage() {
       <div className="rounded-2xl border border-white/10 bg-slate-900/65 p-5 sm:p-6">
         <div className="flex items-center gap-2"><Lightbulb size={18} className="text-amber-200"/><div><h2 className="font-semibold">O que merece a tua atenção</h2><p className="mt-1 text-xs text-slate-500">Recomendações baseadas em regras e dados registados</p></div></div>
         <div className="mt-5 space-y-3">
-          {recommendations.map((item,index)=><article key={item.title} className={`rounded-xl border p-4 ${levelStyle[item.level]}`}>
+          {recommendations.map((item)=><article key={item.title} className={`rounded-xl border p-4 ${levelStyle[item.level]}`}>
             <div className="flex items-start gap-3"><span className="mt-0.5">{item.level==="danger"?<ShieldAlert size={18}/>:item.level==="warning"?<AlertTriangle size={18}/>:item.level==="good"?<CheckCircle2 size={18}/>:<Lightbulb size={18}/>}</span><div className="min-w-0 flex-1"><h3 className="text-sm font-semibold">{item.title}</h3><p className="mt-1 text-xs leading-5 text-slate-300">{item.detail}</p><Link href={item.href} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-indigo-200">Ver e agir <ArrowRight size={13}/></Link></div></div>
           </article>)}
         </div>

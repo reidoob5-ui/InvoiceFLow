@@ -6,7 +6,6 @@ import { D } from "@/lib/money";
 
 export const runtime = "nodejs";
 
-type MoneyRow = { currency: string; amount: string };
 type MonthRow = { month: string; currency: string; inflows: string; outflows: string };
 
 function dateParam(value: string | null, end = false): Date | null {
