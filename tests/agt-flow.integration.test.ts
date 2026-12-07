@@ -117,13 +117,22 @@ describe.skipIf(!run)("facturação AGT (PostgreSQL real, AGT simulada)", () => 
     expect(d.nextAttemptAt!.getTime()).toBeGreaterThan(Date.now());
   });
 
-  it("rejeição da AGT => INVALID; passado o prazo aparece em overdue", async () => {
+  it("rejeição da AGT => INVALID", async () => {
     behaviour = "reject";
     const bad = await issueFiscalDocument(org, input());
     await submitPending(org, await client(), { now: new Date(Date.now() + 3600_000) });
     const d = await prisma.fiscalDelivery.findFirstOrThrow({ where: { document: { documentNo: bad.documentNo } } });
     expect(d.state).toBe("INVALID");
-    const late = await overdue(org, new Date(Date.now() + 25 * 3600_000));
-    expect(late.length).toBeGreaterThan(0);
+  });
+
+  // `overdue` lista os documentos ainda POR ENVIAR cujo prazo de 24h passou. O teste cria o seu próprio
+  // documento (não depende do que os testes anteriores deixaram na fila: um lote rejeitado resolve todos
+  // os documentos pendentes mais antigos, por isso não sobra nenhum).
+  it("documento por enviar aparece em overdue só depois do prazo de 24h", async () => {
+    const waiting = await issueFiscalDocument(org, input()); // fica PENDING: não é submetido
+    const before = await overdue(org, new Date(Date.now() + 23 * 3600_000));
+    expect(before.map((r) => r.document.documentNo)).not.toContain(waiting.documentNo);
+    const after = await overdue(org, new Date(Date.now() + 25 * 3600_000));
+    expect(after.map((r) => r.document.documentNo)).toContain(waiting.documentNo);
   });
 });
