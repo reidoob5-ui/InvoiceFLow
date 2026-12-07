@@ -205,6 +205,9 @@ export async function issueFiscalDocument(
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     ),
+    // documentNo vem do contador da série lido nesta transação: um duplicado (P2002) só pode ser uma
+    // corrida perdida para outra emissão, e a repetição relê o contador.
+    { retryUniqueViolation: true },
   );
 }
 
