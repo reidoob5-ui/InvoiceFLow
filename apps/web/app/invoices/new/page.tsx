@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import IntakePanel, { type IntakeApply } from "./intake-panel";
 
 type Client = { id: string; name: string; currency: string | null };
 type Product = { id: string; name: string; unitPrice: string | number; currency: string; taxRate: string | number };
@@ -38,6 +39,13 @@ export default function NewInvoicePage() {
     return {subtotal,discount,tax,withholding,total:subtotal+tax-withholding};
   },[lines,taxes,withholdingRate]);
   const money=(v:number)=>new Intl.NumberFormat("pt-PT",{style:"currency",currency:/^[A-Z]{3}$/.test(currency)?currency:"USD"}).format(v);
+  function applyIntake(a:IntakeApply){
+    setClients(old=>old.some(c=>c.id===a.client.id)?old:[...old,{id:a.client.id,name:a.client.name,currency:"AOA"}]);
+    setClientId(a.client.id);setCurrency("AOA");
+    if(a.notes)setNotes(old=>old?`${a.notes}\n${old}`:a.notes);
+    const tax=taxes.find(t=>Number(t.rate)===0)?.id??"";
+    setLines(a.lines.map(l=>({...blankLine(),description:l.description,quantity:l.quantity,unitPrice:l.unitPrice,taxRateId:tax})));
+  }
   function changeLine(index:number,patch:Partial<Line>){setLines(old=>old.map((line,i)=>i===index?{...line,...patch}:line));}
   function chooseProduct(index:number,id:string){const product=products.find(p=>p.id===id);changeLine(index,product?{productId:id,description:product.name,unitPrice:String(product.unitPrice)}:{productId:""});}
   async function save(event:FormEvent){event.preventDefault();setSaving(true);setError("");try{
@@ -49,6 +57,7 @@ export default function NewInvoicePage() {
     <Link href="/invoices" className="text-sm text-indigo-300">← Facturas</Link><header className="my-6"><h1 className="text-3xl font-semibold">Nova factura</h1><p className="mt-2 text-sm text-slate-400">Prepara um rascunho. A numeração oficial é atribuída apenas quando emitires.</p></header>
     {loading?<div className="rounded-2xl border border-white/10 bg-slate-900/60 p-10 text-slate-400">A carregar clientes, produtos e impostos…</div>:<form onSubmit={save} className="grid gap-6 xl:grid-cols-[1fr_320px]">
       <div className="space-y-6">
+        <IntakePanel onApply={applyIntake}/>
         <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-5 sm:p-6"><h2 className="mb-4 font-semibold">Dados do cliente</h2><div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm text-slate-300">Cliente *<select required value={clientId} onChange={e=>{setClientId(e.target.value);const c=clients.find(x=>x.id===e.target.value);if(c?.currency)setCurrency(c.currency);}} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3"><option value="">Seleccionar cliente</option>{clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <label className="text-sm text-slate-300">Moeda<select value={currency} onChange={e=>setCurrency(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3">{[...new Set(["USD","AOA","EUR","GBP","ZAR","BRL",currency])].map(c=><option key={c} value={c}>{c}</option>)}</select></label>
