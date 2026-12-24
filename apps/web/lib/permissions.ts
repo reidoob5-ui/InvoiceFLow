@@ -1,7 +1,7 @@
 // Role-based access control. Roles map to a set of "resource:action" permissions.
 // Every protected server operation must call `can()` / `assertCan()` — the UI hiding a button is not security.
 
-export type Role = "OWNER" | "ADMIN" | "ACCOUNTANT" | "SALES" | "MEMBER" | "VIEWER";
+export type Role = "OWNER" | "ADMIN" | "ACCOUNTANT" | "SALES" | "MEMBER" | "VIEWER" | "CASHIER";
 
 export const RESOURCES = [
   "dashboard", "invoices", "quotes", "clients", "products", "payments", "expenses", "suppliers",
@@ -43,6 +43,14 @@ const GRANTS: Record<Role, Set<Permission>> = {
     ...all("payments", ["read"]),
     ...all("ai", ["read", "write"]),
   ]),
+  // Operador de caixa: vende e recebe no balcão. Não anula nem emite notas de crédito (isso é de um supervisor) e não vê relatórios.
+  CASHIER: new Set<Permission>([
+    ...all("dashboard", ["read"]),
+    ...all("invoices", ["read", "write"]),
+    ...all("clients", ["read", "write"]),
+    ...all("products", ["read"]),
+    ...all("payments", ["read", "write"]),
+  ]),
   MEMBER: new Set<Permission>([
     ...all("dashboard", ["read"]),
     ...all("invoices", ["read"]),
@@ -73,7 +81,7 @@ export function assertCan(role: Role | null | undefined, permission: Permission)
   if (!can(role, permission)) throw new ForbiddenError(permission);
 }
 
-export const ROLES: Role[] = ["OWNER", "ADMIN", "ACCOUNTANT", "SALES", "MEMBER"];
+export const ROLES: Role[] = ["OWNER", "ADMIN", "ACCOUNTANT", "SALES", "CASHIER", "MEMBER"];
 
 /** Only an owner may grant or revoke OWNER; admins may manage everyone else. */
 export function canAssignRole(actor: Role, target: Role): boolean {

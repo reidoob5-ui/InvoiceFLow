@@ -17,6 +17,7 @@ enum MembershipRole {
   SALES
   MEMBER
   VIEWER
+  CASHIER
 }
 
 enum MembershipStatus {
@@ -60,6 +61,7 @@ enum TaxKind {
 enum DocumentType {
   INVOICE
   CREDIT_NOTE
+  INVOICE_RECEIPT
 }
 
 enum InvoiceStatus {
@@ -442,6 +444,12 @@ model Invoice {
   snapshot          Json?
   recurringId       String?
   createdById       String?
+  /** Chave enviada pelo ecrã de caixa: o mesmo clique repetido devolve a mesma factura em vez de criar outra. */
+  idempotencyKey    String?
+  /** Impressão digital operador+cliente+linhas+total, para apanhar o duplo clique mesmo sem chave. */
+  fingerprint       String?
+  issuedAt          DateTime?
+  issuedById        String?
   organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   client            Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
   creditedInvoice   Invoice?      @relation("CreditNotes", fields: [creditedInvoiceId], references: [id], onDelete: Restrict)
@@ -454,6 +462,10 @@ model Invoice {
   updatedAt         DateTime      @updatedAt
 
   @@unique([organizationId, number])
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, createdById, createdAt])
+  @@index([organizationId, type, number])
+  @@index([organizationId, fingerprint, createdAt])
   @@index([organizationId, status, issueDate])
   @@index([organizationId, clientId])
   @@index([organizationId, dueDate])

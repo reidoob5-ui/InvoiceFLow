@@ -5,7 +5,7 @@ import { qrMatrix } from "../agt/qr-encode";
 
 // Plain data shape so the renderer has no dependency on the database layer and can be unit tested.
 export type PdfDocument = {
-  kind: "INVOICE" | "CREDIT_NOTE" | "QUOTE";
+  kind: "INVOICE" | "CREDIT_NOTE" | "INVOICE_RECEIPT" | "QUOTE";
   number: string;
   status?: string;
   locale: string;
@@ -32,10 +32,10 @@ export type PdfDocument = {
 };
 
 const TITLES: Record<string, Record<PdfDocument["kind"], string>> = {
-  pt: { INVOICE: "FACTURA", CREDIT_NOTE: "NOTA DE CRÉDITO", QUOTE: "ORÇAMENTO" },
-  en: { INVOICE: "INVOICE", CREDIT_NOTE: "CREDIT NOTE", QUOTE: "QUOTE" },
-  fr: { INVOICE: "FACTURE", CREDIT_NOTE: "AVOIR", QUOTE: "DEVIS" },
-  es: { INVOICE: "FACTURA", CREDIT_NOTE: "NOTA DE CRÉDITO", QUOTE: "PRESUPUESTO" },
+  pt: { INVOICE_RECEIPT: "FACTURA-RECIBO", INVOICE: "FACTURA", CREDIT_NOTE: "NOTA DE CRÉDITO", QUOTE: "ORÇAMENTO" },
+  en: { INVOICE_RECEIPT: "INVOICE / RECEIPT", INVOICE: "INVOICE", CREDIT_NOTE: "CREDIT NOTE", QUOTE: "QUOTE" },
+  fr: { INVOICE_RECEIPT: "FACTURE-REÇU", INVOICE: "FACTURE", CREDIT_NOTE: "AVOIR", QUOTE: "DEVIS" },
+  es: { INVOICE_RECEIPT: "FACTURA-RECIBO", INVOICE: "FACTURA", CREDIT_NOTE: "NOTA DE CRÉDITO", QUOTE: "PRESUPUESTO" },
 };
 
 function safeColor(c: string | undefined): string {

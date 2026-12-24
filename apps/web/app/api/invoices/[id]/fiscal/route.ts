@@ -30,6 +30,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   if (!invoice) return NextResponse.json({ error: "Factura não encontrada." }, { status: 404 });
   if (invoice.status === "DRAFT" || !invoice.number) return NextResponse.json({ error: "Emita a factura antes de a certificar." }, { status: 409 });
   if (invoice.status === "VOID") return NextResponse.json({ error: "Factura anulada." }, { status: 409 });
+  if (invoice.type === "INVOICE_RECEIPT") return NextResponse.json({ error: "A Factura-Recibo ainda não é certificada por este módulo (só Factura e Nota de Crédito)." }, { status: 409 });
   if (await prisma.fiscalDocument.findUnique({ where: { invoiceId: id }, select: { id: true } })) {
     return NextResponse.json({ error: "Esta factura já tem documento fiscal." }, { status: 409 });
   }

@@ -18,7 +18,7 @@ export type SnapshotItem = {
 
 export type DocumentSnapshot = {
   version: typeof SNAPSHOT_VERSION;
-  kind: "INVOICE" | "CREDIT_NOTE";
+  kind: "INVOICE" | "CREDIT_NOTE" | "INVOICE_RECEIPT";
   number: string;
   locale: string;
   currency: string;
@@ -89,7 +89,7 @@ export function hashSnapshotContent(snapshot: Omit<DocumentSnapshot, "contentHas
 }
 
 export function buildSnapshot(input: {
-  kind: "INVOICE" | "CREDIT_NOTE";
+  kind: "INVOICE" | "CREDIT_NOTE" | "INVOICE_RECEIPT";
   number: string;
   issueDate: Date;
   dueDate: Date | null;

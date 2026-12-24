@@ -13,6 +13,8 @@ const navigation = [
   { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard, description: "O panorama do teu negócio e da actividade financeira.", accent: "from-indigo-400 to-violet-400" },
   { href: "/business-planner", label: "Saúde do negócio", icon: Calculator, description: "Calcula metas de vendas, reserva de segurança e limite de despesas.", accent: "from-emerald-300 to-cyan-500" },
   { href: "/invoices", label: "Facturas", icon: FileText, description: "Cria documentos, acompanha estados e controla recebimentos.", accent: "from-cyan-400 to-blue-500" },
+  { href: "/caixa", label: "Caixa", icon: WalletCards, description: "Vendas de balcão: Factura-Recibo rápida, sem seguradora.", accent: "from-emerald-300 to-teal-500" },
+  { href: "/documentos", label: "Documentos e operadores", icon: ReceiptText, description: "Procura por tipo, número, data e segundos, e por operador.", accent: "from-sky-300 to-cyan-500" },
   { href: "/collections", label: "Cobranças", icon: MessageCircle, description: "Acompanha vencimentos e prepara mensagens para recuperar pagamentos.", accent: "from-emerald-300 to-teal-500" },
   { href: "/quotes", label: "Orçamentos", icon: FileCheck, description: "Cria propostas comerciais e converte orçamentos aceites em facturas.", accent: "from-violet-400 to-indigo-500" },
   { href: "/clients", label: "Clientes", icon: Users, description: "Organiza contactos, histórico e relações comerciais.", accent: "from-violet-400 to-fuchsia-500" },
@@ -33,7 +35,7 @@ const navigation = [
 
 const groups: { title: string; hrefs: string[] }[] = [
   { title: "Principal", hrefs: ["/dashboard", "/ai", "/insights"] },
-  { title: "Vendas", hrefs: ["/invoices", "/fiscal", "/quotes", "/collections", "/clients", "/products"] },
+  { title: "Vendas", hrefs: ["/caixa", "/invoices", "/documentos", "/fiscal", "/quotes", "/collections", "/clients", "/products"] },
   { title: "Compras", hrefs: ["/expenses", "/bills", "/suppliers"] },
   { title: "Análise", hrefs: ["/reports", "/business-planner", "/taxes"] },
   { title: "Conta", hrefs: ["/team", "/billing", "/settings", "/admin"] },

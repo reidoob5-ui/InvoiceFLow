@@ -6,7 +6,7 @@ import { buyerFromClient, parseSnapshot, sellerFromOrganization, snapshotToPdfDo
 
 type InvoiceForPdf = {
   id?: string; organizationId?: string;
-  type: "INVOICE" | "CREDIT_NOTE"; number: string | null; status: string; currency: string;
+  type: "INVOICE" | "CREDIT_NOTE" | "INVOICE_RECEIPT"; number: string | null; status: string; currency: string;
   issueDate: Date | null; dueDate: Date | null; snapshot: unknown;
   subtotal: unknown; discountTotal: unknown; taxTotal: unknown; withholdingTotal: unknown; total: unknown; amountPaid: unknown;
   notes: string | null; terms: string | null;
